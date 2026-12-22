@@ -1,0 +1,11 @@
+name: Feature
+description: An idea for StreamISO
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: What you want to do, and why it matters to you.
+    validations:
+      required: true
