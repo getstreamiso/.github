@@ -1,0 +1,6 @@
+{
+  "name": "StreamISO Docker image",
+  "description": "Builds the Dockerfile on pull requests and publishes the image to ghcr.io/getstreamiso from the default branch and v* tags.",
+  "iconName": "streamiso",
+  "categories": ["Dockerfile"]
+}
