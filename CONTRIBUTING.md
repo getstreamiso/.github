@@ -9,7 +9,7 @@ otherwise.
   streamiso-catalog`, `docker logs streamiso-player`). Remove passwords and addresses you do not want public.
 - For a feature, open an issue first, so we can agree on where it belongs. Most integrations fit as a webhook or
   an HTTP provider of the server rather than a change to the server itself.
-- Copy protection: StreamISO does not remove it, and pull requests that add a way to do so will be closed.
+- Copy protection: the images include nothing that removes it (such as libdvdcss or AACS keys); please keep it so.
 
 ## Pull requests
 

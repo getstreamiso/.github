@@ -13,4 +13,5 @@ keeps the disc as it is: one ISO file, played by libVLC on your server and strea
 | [streamiso-webos](https://github.com/getstreamiso/streamiso-webos) | LG TV app |
 | [streamiso-android](https://github.com/getstreamiso/streamiso-android) | Android TV app |
 
-StreamISO plays only discs you own. It does not remove copy protection and does not ship any tool that does.
+Unprotected images work out of the box. The images include nothing that removes copy protection (such as libdvdcss
+or AACS keys).
