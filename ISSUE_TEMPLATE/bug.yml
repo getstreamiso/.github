@@ -1,0 +1,27 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The steps that show it, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The image tags, or the commit, you run.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Browser or TV model, and the kind of disc (DVD, Blu-ray, CD).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: docker logs streamiso-catalog and docker logs streamiso-player. Remove anything private.
+      render: text
