@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Getting help
+    url: https://github.com/getstreamiso/.github/blob/master/SUPPORT.md
+    about: Troubleshooting, limitations, and where to ask
+  - name: Report a vulnerability
+    url: https://github.com/getstreamiso/.github/blob/master/SECURITY.md
+    about: Privately, not in a public issue

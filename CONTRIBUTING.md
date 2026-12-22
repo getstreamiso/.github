@@ -1,7 +1,7 @@
 # Contributing to StreamISO
 
 Thank you for helping. These rules apply to every repository of the organization unless the repository says
-otherwise.
+otherwise. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Before you start
 
