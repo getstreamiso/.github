@@ -62,7 +62,8 @@ jobs:
 
           # What a person wrote above the line stays; the list below it is made again.
           line='<!-- The list below is written again at each merge. What is above this line stays. -->'
-          id=$(gh api --paginate "$api" --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | head -n 1)
+          # By name too: a draft edited through the API without its tag loses it
+          id=$(gh api --paginate "$api" --jq ".[] | select(.draft and (.tag_name == \"$tag\" or .name == \"$NAME $version\")) | .id" | head -n 1)
           : > notes.md
           if [ -n "$id" ]; then
             gh api "$api/$id" --jq .body | tr -d '\r' | awk -v line="$line" '$0 == line { exit } { print }' > notes.md
