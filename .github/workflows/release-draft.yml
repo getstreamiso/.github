@@ -1,0 +1,79 @@
+# Used by the other repositories (workflow_call). After each merge, it keeps a draft in the repository's Releases for the
+# version its files name, with the pull requests since the last one. Publishing the draft, by hand, makes the tag, and the
+# tag's checks publish the images or the apps. See RELEASING.md.
+name: Draft the next release
+
+on:
+  workflow_call:
+    inputs:
+      files:
+        description: The files with the version, separated by spaces. The first x.y.z of each counts, and they must agree.
+        required: true
+        type: string
+      name:
+        description: What goes before the version in the release's title
+        required: true
+        type: string
+      prerelease:
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-draft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Write the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ inputs.files }}
+          NAME: ${{ inputs.name }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          version=""
+          for file in $FILES; do
+            found=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' "$file" | head -n 1 || true)
+            [ -n "$found" ] || { echo "::error file=$file::No version in $file"; exit 1; }
+            [ -z "$version" ] || [ "$version" = "$found" ] || { echo "::error file=$file::$file says $found, and another file $version"; exit 1; }
+            version=$found
+          done
+          tag=v$version
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::notice::$tag is out. For the next draft, raise the version in: $FILES"
+            exit 0
+          fi
+
+          last=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          api="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$api/generate-notes" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" ${last:+-f previous_tag_name="$last"} --jq .body > changes.md
+
+          # What a person wrote above the line stays; the list below it is made again.
+          line='<!-- The list below is written again at each merge. What is above this line stays. -->'
+          id=$(gh api --paginate "$api" --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | head -n 1)
+          : > notes.md
+          if [ -n "$id" ]; then
+            gh api "$api/$id" --jq .body | tr -d '\r' | awk -v line="$line" '$0 == line { exit } { print }' > notes.md
+          fi
+          { echo "$line"; echo; cat changes.md; } >> notes.md
+
+          jq -n --arg tag "$tag" --arg sha "$GITHUB_SHA" --arg name "$NAME $version" --rawfile body notes.md --argjson pre "$PRERELEASE" \
+            '{tag_name: $tag, target_commitish: $sha, name: $name, body: $body, draft: true, prerelease: $pre}' > release.json
+          if [ -n "$id" ]; then
+            url=$(gh api -X PATCH "$api/$id" --input release.json --jq .html_url)
+          else
+            url=$(gh api "$api" --input release.json --jq .html_url)
+          fi
+          echo "The draft of $tag: $url" | tee -a "$GITHUB_STEP_SUMMARY"
