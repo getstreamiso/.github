@@ -1,0 +1,30 @@
+# Used by the other repositories (workflow_call): a pull request needs a label that says what kind of change it is. The
+# release's notes are grouped by it (.github/release.yml of each repository).
+name: Kind of change
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Look for the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          kinds='breaking|security|enhancement|bug|performance|documentation|maintenance|dependencies'
+          # asked now, not taken from the event: a label may have come just after the pull request
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" --jq '.[].name')
+          if echo "$labels" | grep -qxE "$kinds"; then
+            echo "Labels: $(echo "$labels" | paste -sd, -)"
+          else
+            echo "::error::Add a label with the kind of change: ${kinds//|/, }"
+            exit 1
+          fi

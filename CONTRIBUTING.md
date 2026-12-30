@@ -18,6 +18,8 @@ otherwise. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md
 - Builds and tests run in Docker; nothing needs to be installed on your machine besides Docker. Each repository's
   README says how.
 - CI must pass. Add or update tests with the change.
+- Give it a label with the kind of change (`bug`, `enhancement`, `security`...): the notes of the next version are grouped by
+  it. GitHub does not merge without the label and a green CI. How a version comes out is in [RELEASING.md](RELEASING.md).
 - Write docs and comments in plain English, for someone new to the code.
 
 ## License
